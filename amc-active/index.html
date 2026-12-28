@@ -51,6 +51,6 @@ video.addEventListener('loadeddata',function(){if(failed)return;started=true;roo
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let scheduled=false,desired=0;
 function update(){scheduled=false;const travel=Math.max(1,root.offsetHeight-stage.offsetHeight),p=Math.max(0,Math.min(1,-root.getBoundingClientRect().top/travel));desired=reduced?Math.min(1.5,video.duration):p*Math.max(0,video.duration-.08);if(!video.seeking&&Math.abs(video.currentTime-desired)>.045)video.currentTime=desired;document.getElementById('studio-fill').style.width=p*100+'%';const chapter=Math.min(3,Math.floor(p*4));document.getElementById('studio-chapter').textContent=['01 — ARRIVAL','02 — THE DETAILS','03 — CONFIDENCE','04 — THE COLLECTION'][chapter];document.getElementById('studio-number').textContent='0'+(chapter+1)+' / 04';document.getElementById('studio-text').textContent=['A buying experience built around you.','Carefully selected. Properly prepared.','Quality you can see. Trust you can feel.','Your next car starts here.'][chapter];}
 function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(update)}}video.addEventListener('seeked',schedule);addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);schedule();},{once:true});
-video.src='/amc-cinema.mp4';video.load();setTimeout(()=>{if(!started)fallback()},12000);
+fallback();
 })();
 </script></body></html>
