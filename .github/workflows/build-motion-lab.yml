@@ -1,0 +1,39 @@
+name: Build AMC Motion Lab
+on:
+  push:
+    branches: [amc-active]
+    paths: ['motion-lab-src/**', '.github/workflows/build-motion-lab.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: amc-motion-lab
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: amc-active
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build isolated Astro preview
+        working-directory: motion-lab-src
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+          test -f dist/index.html
+          test -f dist/technology/index.html
+      - name: Publish preview directory only
+        run: |
+          set -euo pipefail
+          mkdir -p amc-active/motion-lab
+          cp -a motion-lab-src/dist/. amc-active/motion-lab/
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add amc-active/motion-lab/
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Publish isolated AMC motion lab preview'
+          git push origin HEAD:amc-active

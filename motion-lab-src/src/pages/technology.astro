@@ -1,0 +1,5 @@
+---
+import Base from '../layouts/Base.astro';
+const tech=[['GSAP ScrollTrigger','Pinned cinematic scroll and scene snapping.'],['Lenis','Desktop wheel inertia, native touch scrolling.'],['Three.js','GPU rendering and interactive lighting test; vehicle model not yet integrated.'],['WebGL shaders','Pointer-responsive studio light.'],['Motion','Spring-based magnetic button.'],['View Transitions API','Astro ClientRouter navigation with fallback.'],['Canvas','Existing BMW frame sequence, bounded cache and adaptive resolution.'],['Astro / React','Static pages and a hydrated interactive island.']];
+---
+<Base title="AMC Active | Technology"><section class="end"><p class="label">MOTION ENGINE / V1</p><h1>Engineered to feel different.</h1><div class="grid">{tech.map(([name,desc])=><article><h3>{name}</h3><p>{desc}</p></article>)}</div><a class="button" href="/motion-lab/">← Back to experience</a></section></Base>

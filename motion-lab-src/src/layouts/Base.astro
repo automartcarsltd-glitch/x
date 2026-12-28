@@ -1,0 +1,6 @@
+---
+import {ClientRouter} from 'astro:transitions';
+import '../style.css';
+const {title='AMC Active | Motion Lab'}=Astro.props;
+---
+<html lang="en-GB"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="robots" content="noindex,nofollow"/><title>{title}</title><ClientRouter/></head><body><header><a class="brand" href="/motion-lab/" transition:name="amc-logo">AMC <span>ACTIVE</span></a><nav><a href="/motion-lab/">Experience</a><a href="/motion-lab/technology/">Technology</a><a href="/">Main site</a></nav></header><main><slot/></main><footer>AMC ACTIVE · DEVELOPMENT PREVIEW</footer></body></html>
