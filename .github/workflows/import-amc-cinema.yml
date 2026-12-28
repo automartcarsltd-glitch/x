@@ -1,0 +1,28 @@
+name: Import AMC cinematic video
+on:
+  push:
+    branches: [amc-active]
+    paths: ['.github/workflows/import-amc-cinema.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import and optimize commissioned video
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 2 --max-time 120 'https://v15-kling.klingai.com/klingai-stream-sgp/kling/agent/c85fc6222eeb358857bbb8d629347b8b_c2pa_081634cdd30f0713000c60c7.mp4?x-kcdn-pid=112372' -o /tmp/amc-source.mp4
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height -of json /tmp/amc-source.mp4
+          ffmpeg -nostdin -v error -i /tmp/amc-source.mp4 -an -c:v libx264 -preset fast -crf 19 -pix_fmt yuv420p -g 6 -keyint_min 6 -sc_threshold 0 -movflags +faststart amc-active/amc-cinema.mp4
+          ffmpeg -nostdin -v error -ss 1.5 -i amc-active/amc-cinema.mp4 -frames:v 1 -q:v 3 amc-active/amc-cinema-poster.jpg
+          test -s amc-active/amc-cinema.mp4
+          test -s amc-active/amc-cinema-poster.jpg
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add amc-active/amc-cinema.mp4 amc-active/amc-cinema-poster.jpg
+          git commit -m 'Store permanent cinematic video and poster for AMC Active'
+          git push origin HEAD:amc-active
