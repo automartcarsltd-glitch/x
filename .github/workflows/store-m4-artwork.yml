@@ -1,0 +1,39 @@
+name: Store M4 artwork in website
+on:
+  push:
+    branches: [amc-active]
+    paths: ['.github/workflows/store-m4-artwork.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the four approved website images
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/m4 amc-active/journey-v10/assets
+          curl --fail --location --retry 2 --max-time 90 'https://at.adobe.com/MIPebjJeHxWzNxl1' -o /tmp/m4/front.png
+          curl --fail --location --retry 2 --max-time 90 'https://at.adobe.com/VY2Bj7NBNeRpFAzA' -o /tmp/m4/quarter.png
+          curl --fail --location --retry 2 --max-time 90 'https://at.adobe.com/KqzxHy1oWXrlyS6n' -o /tmp/m4/side.png
+          curl --fail --location --retry 2 --max-time 90 'https://at.adobe.com/uYNy52VyVnIDMyoT' -o /tmp/m4/rear.png
+          python -m pip install --quiet Pillow
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          out=Path('amc-active/journey-v10/assets')
+          for name in ('front','quarter','side','rear'):
+              im=Image.open('/tmp/m4/'+name+'.png').convert('RGBA')
+              a=im.getchannel('A')
+              assert a.getextrema()[0]<255, 'No transparent background: '+name
+              x0,y0,x1,y1=a.point(lambda x:255 if x>40 else 0).getbbox()
+              box=(max(0,x0-8),max(0,y0-8),min(im.width,x1+8),min(im.height,y1+8))
+              im.crop(box).save(out/(name+'.webp'),lossless=True,method=4)
+              print(name, im.size, (out/(name+'.webp')).stat().st_size)
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add amc-active/journey-v10/assets
+          git commit -m 'Store four permanent transparent M4 website images'
+          git push origin HEAD:amc-active
